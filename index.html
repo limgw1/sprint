@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101216">
+    <title>Forty — 40 Lines</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="engine.js"></script>
+    <script defer src="input.js"></script>
+    <script defer src="persistence.js"></script>
+    <script defer src="view.js"></script>
+    <script defer src="settings-ui.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="icon-button" id="settings-open" type="button" aria-label="Open settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"></path>
+            <path d="m19.4 13.5 1.1.9-1.3 2.3-1.4-.5a7.8 7.8 0 0 1-1.6.9l-.3 1.5h-2.7l-.3-1.5a7.8 7.8 0 0 1-1.7-.9l-1.4.5-1.3-2.3 1.1-.9a6.8 6.8 0 0 1 0-1.9l-1.1-.9 1.3-2.3 1.4.5a7.8 7.8 0 0 1 1.6-.9l.3-1.5h2.7l.3 1.5a7.8 7.8 0 0 1 1.7.9l1.4-.5 1.3 2.3-1.1.9a6.8 6.8 0 0 1 0 1.9Z"></path>
+          </svg>
+          <span>Settings</span>
+        </button>
+      </header>
+
+      <main class="main-content">
+        <section class="run-summary" aria-label="Run statistics">
+          <div class="summary-stat timer-stat">
+            <span class="stat-label">TIME</span>
+            <strong class="stat-value timer-value" id="timer">00:00.000</strong>
+          </div>
+          <div class="summary-stat">
+            <span class="stat-label">LINES</span>
+            <strong class="stat-value lines-value"><span id="lines">00</span><span class="stat-muted"> / 40</span></strong>
+          </div>
+          <div class="summary-stat">
+            <span class="stat-label">KEYS / SEC</span>
+            <strong class="stat-value kps-value" id="kps">0.00</strong>
+          </div>
+          <div class="pb-stat">
+            <span class="pb-dot" aria-hidden="true"></span>
+            <span class="stat-label">PERSONAL BEST</span>
+            <strong id="personal-best">—</strong>
+          </div>
+        </section>
+
+        <section class="play-layout" aria-label="40 Lines game">
+          <aside class="left-rail">
+            <section class="panel preview-panel hold-piece-panel">
+              <div class="panel-heading">
+                <span class="section-kicker">HOLD</span>
+              </div>
+              <div class="piece-preview">
+                <canvas id="hold-preview" width="120" height="72" aria-label="Held piece"></canvas>
+                <span class="preview-empty" id="hold-empty">EMPTY</span>
+              </div>
+            </section>
+
+            <section class="action-panel panel">
+              <div class="panel-heading">
+                <span class="section-kicker">INPUTS</span>
+              </div>
+              <div class="action-list" id="action-list" aria-label="Action input indicators">
+                <button type="button" class="action-item" data-action="reset" aria-label="Reset">RST</button>
+                <button type="button" class="action-item" data-action="rotate180" aria-label="Rotate 180">180</button>
+                <button type="button" class="action-item" data-action="hold" aria-label="Hold">Hold</button>
+                <button type="button" class="action-item" data-action="rotateCCW" aria-label="Rotate counterclockwise">CCW</button>
+                <button type="button" class="action-item" data-action="hardDrop" aria-label="Hard drop">HD</button>
+                <button type="button" class="action-item" data-action="rotateCW" aria-label="Rotate clockwise">CW</button>
+                <button type="button" class="action-item" data-action="left" aria-label="Move left">&lt;</button>
+                <button type="button" class="action-item" data-action="softDrop" aria-label="Soft drop">SD</button>
+                <button type="button" class="action-item" data-action="right" aria-label="Move right">&gt;</button>
+              </div>
+              <div class="action-panel-footer">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span>INPUT MONITOR</span>
+              </div>
+              <div class="spin-callout" id="spin-callout" aria-live="polite"></div>
+            </section>
+          </aside>
+
+          <section class="board-column" aria-label="Game board">
+            <div class="board-topline">
+              <button class="run-button" id="run-button" type="button">
+                <span class="run-button-icon" aria-hidden="true">↻</span>
+                <span id="run-button-label">Start run</span>
+              </button>
+            </div>
+            <div class="board-frame">
+              <canvas id="board" width="300" height="600" aria-label="Tetris playfield"></canvas>
+              <div class="lines-remaining" id="lines-remaining" aria-hidden="true">40</div>
+              <div class="board-overlay" id="board-overlay">
+                <strong id="overlay-title">40 LINES</strong>
+              </div>
+            </div>
+          </section>
+
+          <aside class="queue-column">
+            <section class="panel preview-panel next-panel">
+              <div class="panel-heading">
+                <span class="section-kicker">NEXT</span>
+              </div>
+              <div class="next-list" aria-label="Next five pieces">
+                <div class="next-piece-row"><canvas aria-label="Next piece 1"></canvas></div>
+                <div class="next-piece-row"><canvas aria-label="Next piece 2"></canvas></div>
+                <div class="next-piece-row"><canvas aria-label="Next piece 3"></canvas></div>
+                <div class="next-piece-row"><canvas aria-label="Next piece 4"></canvas></div>
+                <div class="next-piece-row"><canvas aria-label="Next piece 5"></canvas></div>
+              </div>
+            </section>
+          </aside>
+        </section>
+
+      </main>
+    </div>
+
+    <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+      <form method="dialog" class="dialog-inner" id="settings-form">
+        <div class="dialog-header">
+          <div>
+            <span class="section-kicker">PREFERENCES</span>
+            <h1 id="settings-title">Settings</h1>
+          </div>
+          <button class="dialog-close" type="button" id="settings-close" aria-label="Close settings">×</button>
+        </div>
+        <div class="settings-notice" id="settings-notice" role="status"></div>
+
+        <section class="settings-section">
+          <div class="settings-section-heading">
+            <h2>Movement</h2>
+            <span>APPLIES BETWEEN RUNS</span>
+          </div>
+          <div class="setting-grid">
+            <label class="setting-field">
+              <span>DAS <small>DELAYED AUTO SHIFT</small></span>
+              <span class="number-suffix"><input id="setting-das" type="number" min="0" max="1000" step="1" required><i>MS</i></span>
+            </label>
+            <label class="setting-field">
+              <span>ARR <small>AUTO REPEAT RATE</small></span>
+              <span class="number-suffix"><input id="setting-arr" type="number" min="0" max="1000" step="1" required><i>MS</i></span>
+            </label>
+            <label class="setting-field">
+              <span>DCD <small>DAS CUT DELAY</small></span>
+              <span class="number-suffix"><input id="setting-dcd" type="number" min="0" max="1000" step="1" required><i>MS</i></span>
+            </label>
+            <label class="setting-field">
+              <span>SDF <small>SOFT DROP FACTOR</small></span>
+              <span class="number-suffix">
+                <input id="setting-sdf" type="number" min="0.1" max="41" step="0.1">
+                <i id="sdf-unit">×</i>
+              </span>
+            </label>
+          </div>
+          <label class="infinite-option"><input id="setting-sdf-infinite" type="checkbox"><span>Infinite soft drop</span></label>
+        </section>
+
+        <section class="settings-section">
+          <div class="settings-section-heading">
+            <h2>Keybindings</h2>
+            <button class="text-button" type="button" id="reset-keybindings">RESTORE DEFAULTS</button>
+          </div>
+          <p class="settings-help">Add multiple keys to an action. A key can be assigned to one action at a time.</p>
+          <div class="keybinding-list" id="keybinding-list"></div>
+          <div class="key-capture-message" id="key-capture-message" aria-live="polite"></div>
+        </section>
+
+        <div class="dialog-actions">
+          <button class="button-quiet" type="button" id="settings-cancel">Cancel</button>
+          <button class="button-primary" type="submit">Save settings</button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
